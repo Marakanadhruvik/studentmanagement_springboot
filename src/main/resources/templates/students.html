@@ -1,0 +1,331 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Students - Student Management System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      body {
+        background-color: #f8f9fa;
+      }
+      .navbar-brand {
+        font-weight: bold;
+      }
+      .card {
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        border: 1px solid rgba(0, 0, 0, 0.125);
+      }
+      .table-hover tbody tr:hover {
+        background-color: rgba(0, 123, 255, 0.075);
+      }
+      .btn-action {
+        margin: 0 2px;
+      }
+      .search-container {
+        margin-bottom: 20px;
+      }
+      .footer {
+        background-color: #343a40;
+        color: white;
+        padding: 40px 0;
+        margin-top: 50px;
+      }
+      .footer a {
+        color: #adb5bd;
+        text-decoration: none;
+      }
+      .footer a:hover {
+        color: white;
+      }
+      .social-links a {
+        color: #adb5bd;
+        font-size: 24px;
+        margin: 0 10px;
+      }
+      .social-links a:hover {
+        color: white;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+      <div class="container">
+        <a class="navbar-brand" href="#">
+          <i class="fas fa-graduation-cap me-2"></i>Student Management System
+        </a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link active" href="/students">
+                <i class="fas fa-users me-1"></i>All Students
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/students/add">
+                <i class="fas fa-user-plus me-1"></i>Add Student
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container mt-4">
+      <!-- Header -->
+      <div class="row mb-4">
+        <div
+          class="col-12 d-flex justify-content-between align-items-center flex-wrap"
+        >
+          <div>
+            <h1 class="display-6 mb-1">
+              <i class="fas fa-users text-primary me-2"></i>Student Management
+            </h1>
+            <p class="text-muted mb-0">Manage student records efficiently</p>
+          </div>
+          <a href="/students/add" class="btn btn-primary btn-lg">
+            <i class="fas fa-plus me-2"></i>Add New Student
+          </a>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="row search-container mb-3">
+        <div class="col-md-8">
+          <form th:action="@{/students/search}" method="get">
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="fas fa-search"></i>
+              </span>
+
+              <input
+                type="text"
+                name="keyword"
+                class="form-control"
+                placeholder="Search by name or email..."
+                required
+              />
+              <button class="btn btn-primary" type="submit">Search</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="col-md-4 text-end">
+          <span class="text-muted" id="studentCount"></span>
+        </div>
+      </div>
+
+      <!-- Students Table -->
+      <div class="card">
+        <div class="card-body">
+          <div th:if="${#lists.isEmpty(students)}" class="text-center py-5">
+            <i class="fas fa-users fa-3x text-muted mb-3"></i>
+            <h4 class="text-muted">No students found</h4>
+            <p class="text-muted">Start by adding your first student.</p>
+            <a href="/students/add" class="btn btn-primary">
+              <i class="fas fa-plus me-2"></i>Add Student
+            </a>
+          </div>
+
+          <div th:if="${!#lists.isEmpty(students)}">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead class="table-dark">
+                  <tr>
+                    <th><i class="fas fa-id-badge me-1"></i>ID</th>
+                    <th><i class="fas fa-user me-1"></i>First Name</th>
+                    <th><i class="fas fa-user me-1"></i>Last Name</th>
+                    <th><i class="fas fa-envelope me-1"></i>Email</th>
+                    <th class="text-center">
+                      <i class="fas fa-cogs me-1"></i>Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    th:each="student : ${students}"
+                    class="student-row"
+                    data-search="${student.fName} ${student.lName} ${student.email}"
+                  >
+                    <td th:text="${student.id}"></td>
+                    <td th:text="${student.fName}"></td>
+                    <td th:text="${student.lName}"></td>
+                    <td th:text="${student.email}"></td>
+                    <td class="text-center">
+                      <a
+                        th:href="@{/students/update/{id}(id=${student.id})}"
+                        class="btn btn-sm btn-outline-primary btn-action"
+                        title="Edit Student"
+                      >
+                        <i class="fas fa-edit"></i>
+                      </a>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-danger btn-action"
+                        title="Delete Student"
+                        onclick="confirmDelete(this)"
+                        th:data-id="${student.id}"
+                        th:data-name="${student.fName + ' ' + student.lName}"
+                      >
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">
+              <i class="fas fa-exclamation-triangle text-warning me-2"></i
+              >Confirm Delete
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <p>
+              Are you sure you want to delete student
+              <strong id="deleteStudentName"></strong>?
+            </p>
+            <p class="text-muted">This action cannot be undone.</p>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Cancel
+            </button>
+            <form id="deleteForm" method="post" style="display: inline">
+              <button type="submit" class="btn btn-danger">
+                <i class="fas fa-trash me-1"></i>Delete
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer mt-5">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <h5><i class="fas fa-info-circle me-2"></i>About</h5>
+            <p>
+              Student Management System helps you efficiently manage student
+              records with modern web technologies.
+            </p>
+          </div>
+          <div class="col-md-4 mb-3">
+            <h5><i class="fas fa-link me-2"></i>Quick Links</h5>
+            <ul class="list-unstyled">
+              <li><a href="/students">All Students</a></li>
+              <li><a href="/students/add">Add Student</a></li>
+            </ul>
+          </div>
+          <div class="col-md-4 mb-3">
+            <h5><i class="fas fa-share-alt me-2"></i>Connect</h5>
+            <div class="social-links">
+              <a href="#" title="Facebook"><i class="fab fa-facebook"></i></a>
+              <a href="#" title="Twitter"><i class="fab fa-twitter"></i></a>
+              <a href="#" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+              <a href="#" title="GitHub"><i class="fab fa-github"></i></a>
+            </div>
+          </div>
+        </div>
+        <hr />
+        <div class="text-center">
+          <p class="mb-0">
+            &copy; 2026 Student Management System. All rights reserved.
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      // Search functionality
+      document
+        .getElementById("searchInput")
+        .addEventListener("input", function () {
+          const query = this.value.toLowerCase().trim();
+          const rows = document.querySelectorAll(".student-row");
+          let visibleCount = 0;
+
+          rows.forEach((row) => {
+            const searchData = row.getAttribute("data-search").toLowerCase();
+            const isVisible = !query || searchData.includes(query);
+            row.style.display = isVisible ? "" : "none";
+            if (isVisible) visibleCount++;
+          });
+
+          updateStudentCount(visibleCount);
+        });
+
+      // Update student count
+      function updateStudentCount(count) {
+        const totalRows = document.querySelectorAll(".student-row").length;
+        const countElement = document.getElementById("studentCount");
+        if (count !== totalRows) {
+          countElement.textContent = `Showing ${count} of ${totalRows} students`;
+        } else {
+          countElement.textContent = `Total: ${totalRows} students`;
+        }
+      }
+
+      // Initialize count
+      document.addEventListener("DOMContentLoaded", function () {
+        updateStudentCount(document.querySelectorAll(".student-row").length);
+      });
+
+      // Delete confirmation
+      function confirmDelete(button) {
+        const studentId = button.getAttribute("data-id");
+        const studentName = button.getAttribute("data-name");
+
+        document.getElementById("deleteStudentName").textContent = studentName;
+        document.getElementById("deleteForm").action =
+          `/students/remove/${studentId}`;
+
+        const modal = new bootstrap.Modal(
+          document.getElementById("deleteModal"),
+        );
+        modal.show();
+      }
+    </script>
+  </body>
+</html>
